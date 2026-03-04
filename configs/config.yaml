@@ -1,0 +1,13 @@
+api: 
+  base_url: "https://api.coingecko.com/api/v3"
+  endpoint: "/coins/markets"
+  vs_currency: "usd"
+  per_page: 10 
+  retries: 3
+  timeout: 8
+storage:
+  format: "csv"
+  output_dir: "data/raw"
+  filename_prefix: "crypto_data"
+logging:
+  level: "INFO"
