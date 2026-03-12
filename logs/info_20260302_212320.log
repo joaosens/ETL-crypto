@@ -1,3 +1,0 @@
-2026-03-02 18:23:23,987 | INFO | crypto_pipeline | Starting pipeline
-2026-03-02 18:23:23,994 | INFO | crypto_pipeline | Fetched 10 records
-2026-03-02 18:23:23,994 | INFO | crypto_pipeline | Saved file to data\raw\crypto_data_20260302.csv
