@@ -1,128 +1,41 @@
-![Python](https://img.shields.io/badge/python-3.11-blue)
-![Docker](https://img.shields.io/badge/docker-ready-blue)
-
 # Crypto ETL Pipeline
 
-A modular ETL system that extracts cryptocurrency market data from the CoinGecko API, applies schema validation and transformations, and stores historical data with incremental updates.
+## Overview
+A modular, configuration‑driven ETL system that extracts cryptocurrency market data from the CoinGecko API, validates and transforms the payload, and stores incremental historical snapshots in CSV or Parquet. The pipeline can be run via CLI, FastAPI endpoint, or scheduled background jobs.
 
-The project supports:
+## Tech Stack
+- Python 3.11
+- FastAPI
+- APScheduler
+- Pandas
+- PyYAML
+- Requests with retry logic
+- Docker
 
-- CLI execution
-- FastAPI service
-- Scheduled background jobs
-- Dockerized deployment
+## Architecture & Features
+- **Extraction (`api_client.py`)**: HTTP client with configurable retries, timeout, and query parameters.
+- **Transformation (`processor.py`)**: Schema enforcement, column selection, type casting, UTC datetime conversion, and null checks.
+- **Load (`storage.py`)**: Automatic directory creation, format‑agnostic persistence, incremental appends, duplicate removal on `id`+`last_updated`.
+- **Orchestration (`pipeline.py`)**: Config validation (`fail_fast`), structured logging, and end‑to‑end coordination.
+- **Interfaces**:
+  - CLI (`cli.py`) – `python -m src.cli --config configs/config.yaml`
+  - FastAPI (`api/app.py`) – health and history endpoints, scheduler runs every 10 min.
+  - Docker – reproducible container with entrypoint `uvicorn api.app:app`.
 
----
-
-## Architecture Overview
-
-The system follows a modular ETL architecture with clear separation of concerns.
-
-### Extraction Layer — `api_client.py`
-
-- Handles HTTP requests  
-- Implements retry strategy  
-- Validates API response structure  
-- Uses configuration-driven parameters  
-
-### Transformation Layer — `processor.py`
-
-- Selects required columns  
-- Enforces schema validation  
-- Converts data types  
-- Handles missing and invalid values  
-- Applies normalization rules  
-
-### Load Layer — `storage.py`
-
-- Ensures directory creation  
-- Supports CSV and Parquet formats  
-- Appends incremental historical data  
-- Removes duplicates based on (`id`, `last_updated`)  
-
-### Orchestration Layer — `pipeline.py`
-
-- Loads configuration (`config.yaml`)  
-- Performs fail-fast validation  
-- Coordinates ETL flow  
-- Implements structured logging  
-
-### Interfaces
-
-- CLI interface (`cli.py`)  
-- FastAPI service (with scheduler support)  
-- Docker container deployment  
-
----
-
-## Configuration
-
-The system is fully configuration-driven via `config.yaml`.
-
-Example:
-
-```yaml
-api:
-  base_url: "https://api.coingecko.com/api/v3"
-  endpoint: "/coins/markets"
-  vs_currency: "usd"
-  per_page: 10
-  retries: 3
-  timeout: 8
-
-storage:
-  output_dir: "data/raw"
-  filename_prefix: "crypto_data"
-  format: "csv"
-
-logging:
-  level: "INFO"
+## Quick Setup
+```bash
+git clone <repo-url>
+cd ETL-crypto
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m src.cli --config configs/config.yaml   # one‑off run
+# Or start API
+uvicorn api.app:app --host 0.0.0.0 --port 8000
 ```
 
-## Running Locally
-
-### CLI Mode
-`python cli.py --config config.yaml`
-
-### API Mode
-`uvicorn api.app:app --reload`
-
-## Available Endpoints
-
-GET /health
-
-GET /history
-
-Scheduler control endpoints (if enabled)
-
-## Docker Deployment
-
-### Build Image
-`docker build -t crypto-etl .`
-
-### Run Container
-`docker run -p 8000:8000 crypto-etl`
-
-## Design Principles
-
-Separation of concerns
-
-Configuration-driven architecture
-
-Fail-fast validation
-
-Incremental historical storage
-
-Resilient HTTP requests
-
-Containerized deployment
-
-## Future Improvements
-
-Replace CSV with PostgreSQL
-
-Add monitoring & metrics
-
-Implement Pydantic schema validation
-
-Add automated tests
+## Running with Docker
+```bash
+docker build -t crypto-etl .
+docker run -d -p 8000:8000 crypto-etl
+```
